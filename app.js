@@ -654,6 +654,196 @@ getElement("save-result").addEventListener("click", async () => {
   }
 });
 
+
+// -------------------------------------
+// СТАТИСТИКА ТРЕНИРОВОК
+// -------------------------------------
+
+let savedResultsCache = [];
+
+function parseRunTime(value) {
+  const match = String(value || "").match(/^(\d{1,2}):([0-5]\d)$/);
+  if (!match) return null;
+
+  return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function formatRunTime(seconds) {
+  const minutes = Math.floor(seconds / 60);
+  const remaining = seconds % 60;
+
+  return `${minutes}:${String(remaining).padStart(2, "0")}`;
+}
+
+function renderStatistics(results = savedResultsCache) {
+  const section = getElement("results");
+  if (!section) return;
+
+  let container = getElement("training-statistics");
+
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "training-statistics";
+    container.className = "record-card";
+    container.style.marginTop = "18px";
+    section.appendChild(container);
+  }
+
+  container.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Статистика";
+  container.appendChild(heading);
+
+  const workouts = getCompletedWorkouts();
+  const now = new Date();
+
+  const monday = new Date(now);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(now.getDate() - (now.getDay() + 6) % 7);
+
+  const nextMonday = new Date(monday);
+  nextMonday.setDate(monday.getDate() + 7);
+
+  const weekCount = workouts.filter(item => {
+    const date = new Date(item.date);
+    return !Number.isNaN(date.getTime()) &&
+      date >= monday && date < nextMonday;
+  }).length;
+
+  const monthCount = workouts.filter(item => {
+    const date = new Date(item.date);
+    return !Number.isNaN(date.getTime()) &&
+      date.getMonth() === now.getMonth() &&
+      date.getFullYear() === now.getFullYear();
+  }).length;
+
+  const counts = document.createElement("div");
+  counts.style.display = "grid";
+  counts.style.gridTemplateColumns = "repeat(2, 1fr)";
+  counts.style.gap = "10px";
+
+  [
+    ["За неделю", weekCount],
+    ["За месяц", monthCount]
+  ].forEach(([label, value]) => {
+    const card = document.createElement("div");
+    card.className = "profile-info";
+
+    const number = document.createElement("strong");
+    number.textContent = value;
+    number.style.fontSize = "25px";
+    number.style.display = "block";
+
+    const text = document.createElement("span");
+    text.textContent = label;
+    text.style.color = "#91a5b0";
+
+    card.append(number, text);
+    counts.appendChild(card);
+  });
+
+  container.appendChild(counts);
+
+  const progressTitle = document.createElement("h3");
+  progressTitle.textContent = "Прогресс результатов";
+  progressTitle.style.marginTop = "20px";
+  container.appendChild(progressTitle);
+
+  function addProgress(title, exercise, formatter, lowerIsBetter) {
+    const block = document.createElement("div");
+    block.style.marginTop = "15px";
+
+    const name = document.createElement("strong");
+    name.textContent = title;
+    block.appendChild(name);
+
+    const entries = results
+      .filter(item => item.exercise === exercise)
+      .map(item => {
+        const value = exercise === "run"
+          ? parseRunTime(item.result)
+          : Number(item.result);
+
+        return {
+          value,
+          date: item.created_at
+        };
+      })
+      .filter(item => Number.isFinite(item.value) && item.value >= 0)
+      .reverse()
+      .slice(-6);
+
+    if (entries.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "Пока нет сохранённых результатов.";
+      block.appendChild(empty);
+      container.appendChild(block);
+      return;
+    }
+
+    const max = Math.max(...entries.map(item => item.value), 1);
+
+    entries.forEach(item => {
+      const row = document.createElement("div");
+      row.style.marginTop = "10px";
+
+      const label = document.createElement("div");
+      label.style.display = "flex";
+      label.style.justifyContent = "space-between";
+
+      const date = document.createElement("span");
+      date.className = "muted";
+      date.textContent = item.date
+        ? new Date(item.date.replace(" ", "T") + "Z")
+            .toLocaleDateString("ru-RU")
+        : "Результат";
+
+      const value = document.createElement("strong");
+      value.textContent = formatter(item.value);
+
+      label.append(date, value);
+
+      const track = document.createElement("div");
+      track.style.height = "8px";
+      track.style.background = "#293d49";
+      track.style.borderRadius = "10px";
+      track.style.marginTop = "5px";
+      track.style.overflow = "hidden";
+
+      const bar = document.createElement("div");
+      bar.style.height = "100%";
+      bar.style.width = `${Math.max(8, item.value / max * 100)}%`;
+      bar.style.background = "#27c99a";
+
+      track.appendChild(bar);
+      row.append(label, track);
+      block.appendChild(row);
+    });
+
+    if (entries.length >= 2) {
+      const first = entries[0].value;
+      const last = entries[entries.length - 1].value;
+      const improved = lowerIsBetter ? last < first : last > first;
+
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = last === first
+        ? "Результат пока не изменился."
+        : improved
+          ? "Есть улучшение по сравнению с первой записью!"
+          : "Результат изменился. Продолжай постепенно.";
+
+      block.appendChild(note);
+    }
+
+    container.appendChild(block);
+  }
+
+  addProgress("Бег на 3 км", "run", formatRunTime, true);
+  addProgress("Подтягивания", "pullups", value => `${value} раз`, false);
+}
 // -------------------------------------
 // ЗАГРУЗКА РЕЗУЛЬТАТОВ
 // -------------------------------------
