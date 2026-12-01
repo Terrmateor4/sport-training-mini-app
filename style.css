@@ -115,3 +115,105 @@ input:focus { border-color:var(--accent); }
   width: 100%;
   box-sizing: border-box;
 }
+
+/* КАЛЕНДАРЬ ТРЕНИРОВОК */
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.calendar-header h3 {
+  margin: 0;
+  text-align: center;
+  text-transform: capitalize;
+}
+
+.arrow-btn {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #293d49;
+  border-radius: 10px;
+  background: #182833;
+  color: #fff;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.calendar-weekday,
+.calendar-day,
+.calendar-empty {
+  min-width: 0;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.calendar-weekday {
+  color: #91a5b0;
+  font-weight: 700;
+}
+
+.calendar-day {
+  background: #182833;
+  color: #fff;
+  border: 1px solid #293d49;
+}
+
+.calendar-day.completed {
+  background: #176b58;
+  border-color: #27c99a;
+  color: #fff;
+  font-weight: 800;
+}
+
+.calendar-day.today {
+  outline: 2px solid #27c99a;
+  outline-offset: 1px;
+}
+
+.calendar-legend {
+  margin-top: 14px;
+  color: #91a5b0;
+  font-size: 12px;
+}
+
+.calendar-legend span {
+  color: #27c99a;
+}
+
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid #293d49;
+}
+
+.history-item:last-child {
+  border-bottom: 0;
+}
+
+.history-item strong {
+  display: block;
+}
+
+.history-item p {
+  margin: 0;
+  text-align: right;
+  font-size: 12px;
+}
+
