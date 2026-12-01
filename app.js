@@ -936,25 +936,7 @@ function renderStatistics(results = savedResultsCache) {
   container.appendChild(block);
 }
 
-    const max = Math.max(...entries.map(item => item.value), 1);
-
-    entries.forEach(item => {
-      const row = document.createElement("div");
-      row.style.marginTop = "10px";
-
-      const label = document.createElement("div");
-      label.style.display = "flex";
-      label.style.justifyContent = "space-between";
-
-      const date = document.createElement("span");
-      date.className = "muted";
-      date.textContent = item.date
-        ? new Date(item.date.replace(" ", "T") + "Z")
-            .toLocaleDateString("ru-RU")
-        : "Результат";
-
-      const value = document.createElement("strong");
-      value.textContent = formatter(item.value);
+    
 
         addProgress("Бег на 3 км", "run", formatRunTime, true);
   addProgress("Подтягивания", "pullups", value => `${value} раз`, false);
