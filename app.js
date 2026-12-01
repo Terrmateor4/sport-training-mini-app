@@ -538,6 +538,7 @@ modal.addEventListener("click", event => {
 // ОТМЕТКА ВЫПОЛНЕННОЙ ТРЕНИРОВКИ
 // -------------------------------------
 
+
 getElement("complete-workout").addEventListener("click", () => {
   if (!selectedWorkout) return;
 
@@ -554,6 +555,9 @@ getElement("complete-workout").addEventListener("click", () => {
 
   localStorage.setItem(key, JSON.stringify(completed));
 
+  // Обновляем календарь
+  renderCalendar();
+
   const button = getElement("complete-workout");
 
   button.textContent = "Выполнение отмечено ✓";
@@ -563,6 +567,7 @@ getElement("complete-workout").addEventListener("click", () => {
     button.textContent = "Отметить выполненной";
   }, 700);
 });
+
 
 // -------------------------------------
 // ПРОВЕРКА ВРЕМЕНИ
