@@ -752,37 +752,189 @@ function renderStatistics(results = savedResultsCache) {
   container.appendChild(progressTitle);
 
   function addProgress(title, exercise, formatter, lowerIsBetter) {
-    const block = document.createElement("div");
-    block.style.marginTop = "15px";
+  const block = document.createElement("div");
+  block.style.marginTop = "22px";
 
-    const name = document.createElement("strong");
-    name.textContent = title;
-    block.appendChild(name);
+  const heading = document.createElement("h4");
+  heading.textContent = title;
+  heading.style.marginBottom = "12px";
+  block.appendChild(heading);
 
-    const entries = results
-      .filter(item => item.exercise === exercise)
-      .map(item => {
-        const value = exercise === "run"
-          ? parseRunTime(item.result)
-          : Number(item.result);
+  const entries = results
+    .filter(item => item.exercise === exercise)
+    .map(item => ({
+      value: exercise === "run"
+        ? parseRunTime(item.result)
+        : Number(item.result),
+      date: item.created_at
+    }))
+    .filter(item => Number.isFinite(item.value) && item.value >= 0)
+    .reverse()
+    .slice(-10);
 
-        return {
-          value,
-          date: item.created_at
-        };
-      })
-      .filter(item => Number.isFinite(item.value) && item.value >= 0)
-      .reverse()
-      .slice(-6);
+  if (entries.length === 0) {
+    const empty = document.createElement("p");
+    empty.className = "muted";
+    empty.textContent = "Пока нет сохранённых результатов.";
+    block.appendChild(empty);
+    container.appendChild(block);
+    return;
+  }
 
-    if (entries.length === 0) {
-      const empty = document.createElement("p");
-      empty.className = "muted";
-      empty.textContent = "Пока нет сохранённых результатов.";
-      block.appendChild(empty);
-      container.appendChild(block);
-      return;
-    }
+  const chart = document.createElement("div");
+  chart.style.background = "#182833";
+  chart.style.border = "1px solid #293d49";
+  chart.style.borderRadius = "14px";
+  chart.style.padding = "14px";
+  chart.style.marginTop = "10px";
+
+  const values = entries.map(item => item.value);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = max - min || 1;
+
+  const svgNS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(svgNS, "svg");
+
+  svg.setAttribute("viewBox", "0 0 320 170");
+  svg.setAttribute("width", "100%");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `График: ${title}`);
+  svg.style.display = "block";
+  svg.style.overflow = "visible";
+
+  // Горизонтальные линии сетки
+  [35, 75, 115].forEach(y => {
+    const line = document.createElementNS(svgNS, "line");
+    line.setAttribute("x1", "12");
+    line.setAttribute("x2", "308");
+    line.setAttribute("y1", String(y));
+    line.setAttribute("y2", String(y));
+    line.setAttribute("stroke", "#344b58");
+    line.setAttribute("stroke-dasharray", "4 5");
+    svg.appendChild(line);
+  });
+
+  const points = entries.map((item, index) => {
+    const x = entries.length === 1
+      ? 160
+      : 16 + index * 288 / (entries.length - 1);
+
+    let normalized = (item.value - min) / range;
+    if (lowerIsBetter) normalized = 1 - normalized;
+
+    const y = 125 - normalized * 85;
+
+    return { x, y, item };
+  });
+
+  // Линия графика
+  if (points.length > 1) {
+    const path = document.createElementNS(svgNS, "path");
+    const pathData = points
+      .map((point, index) =>
+        `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`
+      )
+      .join(" ");
+
+    path.setAttribute("d", pathData);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#27c99a");
+    path.setAttribute("stroke-width", "3");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    svg.appendChild(path);
+  }
+
+  // Точки результатов
+  points.forEach(point => {
+    const circle = document.createElementNS(svgNS, "circle");
+    circle.setAttribute("cx", String(point.x));
+    circle.setAttribute("cy", String(point.y));
+    circle.setAttribute("r", "5");
+    circle.setAttribute("fill", "#27c99a");
+    circle.setAttribute("stroke", "#ffffff");
+    circle.setAttribute("stroke-width", "2");
+    svg.appendChild(circle);
+  });
+
+  chart.appendChild(svg);
+
+  const latest = entries[entries.length - 1];
+  const first = entries[0];
+
+  const summary = document.createElement("div");
+  summary.style.display = "flex";
+  summary.style.justifyContent = "space-between";
+  summary.style.flexWrap = "wrap";
+  summary.style.gap = "8px";
+  summary.style.marginTop = "8px";
+
+  const firstText = document.createElement("span");
+  firstText.style.color = "#91a5b0";
+  firstText.style.fontSize = "12px";
+  firstText.textContent = `Первый: ${formatter(first.value)}`;
+
+  const latestText = document.createElement("strong");
+  latestText.style.color = "#27c99a";
+  latestText.textContent = `Последний: ${formatter(latest.value)}`;
+
+  summary.append(firstText, latestText);
+  chart.appendChild(summary);
+
+  const dates = document.createElement("div");
+  dates.style.display = "flex";
+  dates.style.justifyContent = "space-between";
+  dates.style.gap = "8px";
+  dates.style.marginTop = "8px";
+  dates.style.color = "#91a5b0";
+  dates.style.fontSize = "11px";
+
+  function formatDate(value) {
+    if (!value) return "—";
+
+    const date = new Date(
+      value.includes("T") ? value : value.replace(" ", "T") + "Z"
+    );
+
+    return Number.isNaN(date.getTime())
+      ? "—"
+      : date.toLocaleDateString("ru-RU", {
+          day: "2-digit",
+          month: "2-digit"
+        });
+  }
+
+  const firstDate = document.createElement("span");
+  firstDate.textContent = formatDate(first.date);
+
+  const lastDate = document.createElement("span");
+  lastDate.textContent = formatDate(latest.date);
+
+  dates.append(firstDate, lastDate);
+  chart.appendChild(dates);
+
+  block.appendChild(chart);
+
+  if (entries.length >= 2) {
+    const improved = lowerIsBetter
+      ? latest.value < first.value
+      : latest.value > first.value;
+
+    const note = document.createElement("p");
+    note.className = "muted";
+    note.style.marginTop = "10px";
+    note.textContent = latest.value === first.value
+      ? "Результат пока не изменился."
+      : improved
+        ? "Есть улучшение по сравнению с первой записью!"
+        : "Результат изменился. Продолжай постепенно.";
+
+    block.appendChild(note);
+  }
+
+  container.appendChild(block);
+}
 
     const max = Math.max(...entries.map(item => item.value), 1);
 
