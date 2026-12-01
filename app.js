@@ -715,3 +715,155 @@ async function startApp() {
 }
 
 startApp();
+
+// -------------------------------------
+// КАЛЕНДАРЬ ТРЕНИРОВОК
+// -------------------------------------
+
+let calendarDate = new Date();
+
+const monthNames = [
+  "Январь", "Февраль", "Март", "Апрель",
+  "Май", "Июнь", "Июль", "Август",
+  "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"
+];
+
+const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+function getCompletedWorkouts() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("sport-training-completed") || "[]"
+    );
+  } catch (error) {
+    return [];
+  }
+}
+
+function getDateKey(date) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function renderCalendar() {
+  const grid = getElement("calendar-grid");
+  const monthTitle = getElement("calendar-month");
+  const summary = getElement("calendar-summary");
+  const history = getElement("workout-history");
+
+  if (!grid || !monthTitle || !summary || !history) return;
+
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+
+  monthTitle.textContent = `${monthNames[month]} ${year}`;
+
+  grid.replaceChildren();
+
+  weekDays.forEach(day => {
+    const element = document.createElement("div");
+    element.className = "calendar-weekday";
+    element.textContent = day;
+    grid.appendChild(element);
+  });
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+
+  let offset = firstDay.getDay() - 1;
+  if (offset < 0) offset = 6;
+
+  for (let i = 0; i < offset; i++) {
+    const empty = document.createElement("div");
+    empty.className = "calendar-empty";
+    grid.appendChild(empty);
+  }
+
+  const completed = getCompletedWorkouts();
+
+  const completedDates = new Set(
+    completed.map(item => getDateKey(new Date(item.date)))
+  );
+
+  const todayKey = getDateKey(new Date());
+
+  for (let day = 1; day <= lastDay.getDate(); day++) {
+    const date = new Date(year, month, day);
+    const dateKey = getDateKey(date);
+
+    const cell = document.createElement("div");
+    cell.className = "calendar-day";
+    cell.textContent = day;
+
+    if (completedDates.has(dateKey)) {
+      cell.classList.add("completed");
+      cell.title = "Есть выполненная тренировка";
+    }
+
+    if (dateKey === todayKey) {
+      cell.classList.add("today");
+    }
+
+    grid.appendChild(cell);
+  }
+
+  summary.textContent =
+    `Всего выполнено тренировок: ${completed.length}`;
+
+  history.replaceChildren();
+
+  const sorted = [...completed].sort(
+    (a, b) => new Date(b.date) - new Date(a.date)
+  );
+
+  if (sorted.length === 0) {
+    const emptyMessage = document.createElement("p");
+    emptyMessage.className = "muted";
+    emptyMessage.textContent = "Пока нет выполненных тренировок.";
+    history.appendChild(emptyMessage);
+    return;
+  }
+
+  const workoutNames = {
+    monday: "Бег + техника",
+    wednesday: "Силовая подготовка",
+    saturday: "Бег на выносливость"
+  };
+
+  sorted.forEach(item => {
+    const entry = document.createElement("div");
+    entry.className = "history-item";
+
+    const name = document.createElement("strong");
+    name.textContent =
+      workoutNames[item.id] || "Тренировка";
+
+    const date = document.createElement("p");
+    date.className = "muted";
+
+    date.textContent = new Date(item.date).toLocaleDateString("ru-RU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+
+    entry.append(name, date);
+    history.appendChild(entry);
+  });
+}
+
+getElement("calendar-prev").addEventListener("click", () => {
+  calendarDate.setMonth(calendarDate.getMonth() - 1);
+  renderCalendar();
+});
+
+getElement("calendar-next").addEventListener("click", () => {
+  calendarDate.setMonth(calendarDate.getMonth() + 1);
+  renderCalendar();
+});
+
+renderCalendar();
+
