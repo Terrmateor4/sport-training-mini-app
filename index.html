@@ -34,7 +34,6 @@
         </div>
 
         <div class="record-card">
-
           <div class="profile-header">
             <div class="profile-avatar" id="profile-avatar">ST</div>
             <div>
@@ -44,20 +43,14 @@
           </div>
 
           <label for="profile-age">Возраст</label>
-          <input
-            id="profile-age"
-            type="number"
-            min="14"
-            max="100"
-            placeholder="Укажи возраст"
-          >
+          <input id="profile-age" type="number" min="14" max="100" placeholder="Укажи возраст">
 
           <label for="profile-gender">Пол</label>
-         <select id="profile-gender">
-  <option value="">Выбери пол</option>
-  <option value="male">Мужской</option>
-  <option value="female">Женский</option>
-</select>
+          <select id="profile-gender">
+            <option value="">Выбери пол</option>
+            <option value="male">Мужской</option>
+            <option value="female">Женский</option>
+          </select>
 
           <label>Программа подготовки</label>
           <div class="profile-info">
@@ -72,16 +65,12 @@
           </div>
 
           <label>Количество тренировок</label>
-          <div class="profile-info">
-            3 занятия в неделю
-          </div>
+          <div class="profile-info">3 занятия в неделю</div>
 
           <button id="save-profile" class="primary-btn">
             Сохранить профиль
           </button>
-
           <p id="profile-message" class="form-message"></p>
-
         </div>
       </section>
 
@@ -96,7 +85,6 @@
 
       <!-- РЕЗУЛЬТАТЫ -->
       <section class="stats-grid" id="results">
-
         <article class="stat-card">
           <span class="stat-icon">🏃</span>
           <div class="stat-label">Бег 3000 м</div>
@@ -110,12 +98,10 @@
           <div class="stat-value" id="pull-result">—</div>
           <div class="stat-note">Твой последний результат</div>
         </article>
-
       </section>
 
       <!-- ПЛАН НА НЕДЕЛЮ -->
       <section class="section" id="plan">
-
         <div class="section-heading">
           <div>
             <p class="eyebrow">ТВОЯ НЕДЕЛЯ</p>
@@ -125,7 +111,6 @@
         </div>
 
         <div class="workout-list">
-
           <article class="workout-card">
             <div class="day-badge">ПН</div>
             <div class="workout-info">
@@ -155,13 +140,11 @@
             </div>
             <button class="arrow-btn" data-workout="saturday" aria-label="Открыть">›</button>
           </article>
-
         </div>
       </section>
 
       <!-- ПРОГРАММА НА 8 НЕДЕЛЬ -->
       <section class="section" id="program">
-
         <div class="section-heading">
           <div>
             <p class="eyebrow">ТВОЯ ПОДГОТОВКА</p>
@@ -171,9 +154,7 @@
         </div>
 
         <div class="record-card">
-
           <label for="program-week">Выбери неделю</label>
-
           <select id="program-week">
             <option value="1">Неделя 1</option>
             <option value="2">Неделя 2</option>
@@ -190,13 +171,46 @@
               Выбери неделю, чтобы увидеть программу подготовки.
             </p>
           </div>
+        </div>
+      </section>
 
+      <!-- КАЛЕНДАРЬ ТРЕНИРОВОК -->
+      <section class="section" id="calendar">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">ТВОЯ АКТИВНОСТЬ</p>
+            <h2>Календарь тренировок</h2>
+          </div>
+          <span class="pill">История</span>
+        </div>
+
+        <div class="record-card">
+          <div class="calendar-header">
+            <button id="calendar-prev" class="arrow-btn" aria-label="Предыдущий месяц">‹</button>
+            <h3 id="calendar-month">Месяц</h3>
+            <button id="calendar-next" class="arrow-btn" aria-label="Следующий месяц">›</button>
+          </div>
+
+          <div class="calendar-grid" id="calendar-grid"></div>
+
+          <div class="calendar-legend">
+            <span>● Тренировка выполнена</span>
+          </div>
+        </div>
+
+        <div class="record-card">
+          <h3>История тренировок</h3>
+          <p class="muted" id="calendar-summary">
+            Выполнено тренировок: 0
+          </p>
+          <div id="workout-history">
+            <p class="muted">Пока нет выполненных тренировок.</p>
+          </div>
         </div>
       </section>
 
       <!-- ЗАПИСЬ РЕЗУЛЬТАТОВ -->
       <section class="section">
-
         <div class="section-heading">
           <div>
             <p class="eyebrow">ОТСЛЕЖИВАНИЕ</p>
@@ -205,11 +219,9 @@
         </div>
 
         <div class="record-card">
-
           <label for="run-time">
             Бег 3000 м — время (например, 15:30)
           </label>
-
           <input
             id="run-time"
             type="text"
@@ -218,10 +230,7 @@
             maxlength="5"
           >
 
-          <label for="pull-count">
-            Подтягивания — количество
-          </label>
-
+          <label for="pull-count">Подтягивания — количество</label>
           <input
             id="pull-count"
             type="number"
@@ -233,15 +242,12 @@
           <button id="save-result" class="primary-btn">
             Сохранить результаты
           </button>
-
           <p id="save-message" class="form-message" aria-live="polite"></p>
-
         </div>
       </section>
 
       <!-- РЕКОМЕНДАЦИИ -->
       <section class="section">
-
         <div class="section-heading">
           <div>
             <p class="eyebrow">ВАЖНО</p>
@@ -257,7 +263,6 @@
             с тренером или преподавателем.
           </p>
         </div>
-
       </section>
 
     </main>
@@ -267,11 +272,9 @@
       <a class="nav-item active" href="#home">
         <span>⌂</span>Главная
       </a>
-
       <a class="nav-item" href="#plan">
         <span>▦</span>План
       </a>
-
       <a class="nav-item" href="#results">
         <span>↗</span>Результаты
       </a>
@@ -281,27 +284,17 @@
 
   <!-- ОКНО ТРЕНИРОВКИ -->
   <div class="modal-backdrop" id="workout-modal" hidden>
-
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-
-      <button class="modal-close" id="modal-close" aria-label="Закрыть">
-        ×
-      </button>
-
+      <button class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
       <p class="eyebrow">ТРЕНИРОВКА</p>
-
       <h2 id="modal-title">План занятия</h2>
-
       <div id="modal-content"></div>
-
       <button class="primary-btn" id="complete-workout">
         Отметить выполненной
       </button>
-
     </section>
   </div>
 
   <script src="app.js?v=2"></script>
-
 </body>
 </html>
