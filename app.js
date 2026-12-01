@@ -845,6 +845,7 @@ function renderStatistics(results = savedResultsCache) {
   addProgress("Бег на 3 км", "run", formatRunTime, true);
   addProgress("Подтягивания", "pullups", value => `${value} раз`, false);
 }
+renderStatistics();
 // -------------------------------------
 // ЗАГРУЗКА РЕЗУЛЬТАТОВ
 // -------------------------------------
