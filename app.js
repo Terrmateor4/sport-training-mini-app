@@ -3,6 +3,35 @@ const API_URL = "https://sport-training-api.onrender.com";
 
 const tg = window.Telegram?.WebApp;
 
+// -----------------------------
+// Профиль пользователя Telegram
+// -----------------------------
+
+function loadTelegramProfile() {
+  const user = tg?.initDataUnsafe?.user;
+
+  if (!user) {
+    return;
+  }
+
+  const fullName = [
+    user.first_name,
+    user.last_name
+  ].filter(Boolean).join(" ");
+
+  document.getElementById("profile-name").textContent =
+    fullName || "Пользователь";
+
+  document.getElementById("profile-username").textContent =
+    user.username ? "@" + user.username : "Telegram";
+
+  document.getElementById("profile-avatar").textContent =
+    (user.first_name || "ST").slice(0, 2).toUpperCase();
+}
+
+loadTelegramProfile();
+
+
 if (tg) {
   tg.ready();
   tg.expand();
