@@ -852,6 +852,8 @@ async function loadResults() {
   try {
     const data = await apiRequest("/api/results");
     const results = data.results || [];
+    savedResultsCache = results;
+renderStatistics(results);
 
     const latestRun = results.find(
       item => item.exercise === "run"
