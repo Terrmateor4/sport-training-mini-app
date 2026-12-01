@@ -20,6 +20,55 @@
     </header>
 
     <main>
+      
+<section class="section" id="profile">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+      <h2>Мой профиль</h2>
+    </div>
+    <span class="pill">ГТО</span>
+  </div>
+
+  <div class="record-card">
+    <div class="profile-header">
+      <div class="profile-avatar" id="profile-avatar">ST</div>
+      <div>
+        <h3 id="profile-name">Пользователь</h3>
+        <p class="muted" id="profile-username">Telegram</p>
+      </div>
+    </div>
+
+    <label for="profile-age">Возраст</label>
+    <input
+      id="profile-age"
+      type="number"
+      min="14"
+      max="100"
+      placeholder="Укажи возраст"
+    >
+
+    <label for="profile-gender">Пол</label>
+    <select id="profile-gender">
+      <option value="">Выбери пол</option>
+      <option value="male">Мужской</option>
+      <option value="female">Женский</option>
+    </select>
+
+    <label>Цель</label>
+    <div class="profile-info">Золотой знак ГТО</div>
+
+    <label>Дистанция</label>
+    <div class="profile-info">Бег 3000 метров</div>
+
+    <button id="save-profile" class="primary-btn">
+      Сохранить профиль
+    </button>
+
+    <p id="profile-message" class="form-message"></p>
+  </div>
+</section>
+
       <section class="welcome">
         <p class="eyebrow">ПЛАН ПОДГОТОВКИ</p>
         <h1>Стань сильнее<br><span>шаг за шагом.</span></h1>
