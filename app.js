@@ -994,11 +994,12 @@ function renderStatistics(results = savedResultsCache) {
     container.appendChild(block);
   }
 
-    addProgress("Бег на 3 км", "run", formatRunTime, true);
+  addProgress("Бег на 3 км", "run", formatRunTime, true);
   addProgress("Подтягивания", "pullups", value => `${value} раз`, false);
 }
 
 renderStatistics();
+
 // -------------------------------------
 // ЗАГРУЗКА РЕЗУЛЬТАТОВ
 // -------------------------------------
