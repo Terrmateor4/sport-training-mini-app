@@ -557,6 +557,7 @@ getElement("complete-workout").addEventListener("click", () => {
 
   // Обновляем календарь
   renderCalendar();
+  renderStatistics(savedResultsCache);
 
   const button = getElement("complete-workout");
 
