@@ -956,45 +956,7 @@ function renderStatistics(results = savedResultsCache) {
       const value = document.createElement("strong");
       value.textContent = formatter(item.value);
 
-      label.append(date, value);
-
-      const track = document.createElement("div");
-      track.style.height = "8px";
-      track.style.background = "#293d49";
-      track.style.borderRadius = "10px";
-      track.style.marginTop = "5px";
-      track.style.overflow = "hidden";
-
-      const bar = document.createElement("div");
-      bar.style.height = "100%";
-      bar.style.width = `${Math.max(8, item.value / max * 100)}%`;
-      bar.style.background = "#27c99a";
-
-      track.appendChild(bar);
-      row.append(label, track);
-      block.appendChild(row);
-    });
-
-    if (entries.length >= 2) {
-      const first = entries[0].value;
-      const last = entries[entries.length - 1].value;
-      const improved = lowerIsBetter ? last < first : last > first;
-
-      const note = document.createElement("p");
-      note.className = "muted";
-      note.textContent = last === first
-        ? "Результат пока не изменился."
-        : improved
-          ? "Есть улучшение по сравнению с первой записью!"
-          : "Результат изменился. Продолжай постепенно.";
-
-      block.appendChild(note);
-    }
-
-    container.appendChild(block);
-  }
-
-  addProgress("Бег на 3 км", "run", formatRunTime, true);
+        addProgress("Бег на 3 км", "run", formatRunTime, true);
   addProgress("Подтягивания", "pullups", value => `${value} раз`, false);
 }
 
