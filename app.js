@@ -721,6 +721,7 @@ async function startApp() {
 
 startApp();
 
+
 // -------------------------------------
 // КАЛЕНДАРЬ ТРЕНИРОВОК
 // -------------------------------------
@@ -737,15 +738,21 @@ const weekDays = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 
 function getCompletedWorkouts() {
   try {
-    return JSON.parse(
+    const saved = JSON.parse(
       localStorage.getItem("sport-training-completed") || "[]"
     );
+    return Array.isArray(saved) ? saved : [];
   } catch (error) {
+    console.error("Не удалось прочитать историю тренировок:", error);
     return [];
   }
 }
 
 function getDateKey(date) {
+  if (!(date instanceof Date) || Number.isNaN(date.getTime())) {
+    return "";
+  }
+
   const year = date.getFullYear();
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -759,13 +766,16 @@ function renderCalendar() {
   const summary = getElement("calendar-summary");
   const history = getElement("workout-history");
 
-  if (!grid || !monthTitle || !summary || !history) return;
+  // Если календарь отсутствует в HTML, приложение продолжит работать.
+  if (!grid || !monthTitle || !summary || !history) {
+    console.warn("Календарь: проверь ID элементов в index.html.");
+    return;
+  }
 
   const year = calendarDate.getFullYear();
   const month = calendarDate.getMonth();
 
   monthTitle.textContent = `${monthNames[month]} ${year}`;
-
   grid.replaceChildren();
 
   weekDays.forEach(day => {
@@ -778,8 +788,8 @@ function renderCalendar() {
   const firstDay = new Date(year, month, 1);
   const lastDay = new Date(year, month + 1, 0);
 
-  let offset = firstDay.getDay() - 1;
-  if (offset < 0) offset = 6;
+  // Неделя начинается с понедельника.
+  const offset = (firstDay.getDay() + 6) % 7;
 
   for (let i = 0; i < offset; i++) {
     const empty = document.createElement("div");
@@ -789,8 +799,13 @@ function renderCalendar() {
 
   const completed = getCompletedWorkouts();
 
+  const validCompleted = completed.filter(item => {
+    return item && item.date &&
+      !Number.isNaN(new Date(item.date).getTime());
+  });
+
   const completedDates = new Set(
-    completed.map(item => getDateKey(new Date(item.date)))
+    validCompleted.map(item => getDateKey(new Date(item.date)))
   );
 
   const todayKey = getDateKey(new Date());
@@ -801,7 +816,7 @@ function renderCalendar() {
 
     const cell = document.createElement("div");
     cell.className = "calendar-day";
-    cell.textContent = day;
+    cell.textContent = String(day);
 
     if (completedDates.has(dateKey)) {
       cell.classList.add("completed");
@@ -816,12 +831,12 @@ function renderCalendar() {
   }
 
   summary.textContent =
-    `Всего выполнено тренировок: ${completed.length}`;
+    `Всего выполнено тренировок: ${validCompleted.length}`;
 
   history.replaceChildren();
 
-  const sorted = [...completed].sort(
-    (a, b) => new Date(b.date) - new Date(a.date)
+  const sorted = [...validCompleted].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
   if (sorted.length === 0) {
@@ -843,12 +858,10 @@ function renderCalendar() {
     entry.className = "history-item";
 
     const name = document.createElement("strong");
-    name.textContent =
-      workoutNames[item.id] || "Тренировка";
+    name.textContent = workoutNames[item.id] || "Тренировка";
 
     const date = document.createElement("p");
     date.className = "muted";
-
     date.textContent = new Date(item.date).toLocaleDateString("ru-RU", {
       day: "numeric",
       month: "long",
@@ -860,15 +873,31 @@ function renderCalendar() {
   });
 }
 
-getElement("calendar-prev").addEventListener("click", () => {
-  calendarDate.setMonth(calendarDate.getMonth() - 1);
-  renderCalendar();
-});
+// Обработчики кнопок календаря.
+const calendarPrevButton = getElement("calendar-prev");
+const calendarNextButton = getElement("calendar-next");
 
-getElement("calendar-next").addEventListener("click", () => {
-  calendarDate.setMonth(calendarDate.getMonth() + 1);
-  renderCalendar();
-});
+if (calendarPrevButton) {
+  calendarPrevButton.addEventListener("click", () => {
+    calendarDate = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth() - 1,
+      1
+    );
+    renderCalendar();
+  });
+}
 
+if (calendarNextButton) {
+  calendarNextButton.addEventListener("click", () => {
+    calendarDate = new Date(
+      calendarDate.getFullYear(),
+      calendarDate.getMonth() + 1,
+      1
+    );
+    renderCalendar();
+  });
+}
+
+// Первое отображение календаря при загрузке приложения.
 renderCalendar();
-
