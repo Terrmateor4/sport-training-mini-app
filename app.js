@@ -3,35 +3,6 @@ const API_URL = "https://sport-training-api.onrender.com";
 
 const tg = window.Telegram?.WebApp;
 
-// -----------------------------
-// Профиль пользователя Telegram
-// -----------------------------
-
-function loadTelegramProfile() {
-  const user = tg?.initDataUnsafe?.user;
-
-  if (!user) {
-    return;
-  }
-
-  const fullName = [
-    user.first_name,
-    user.last_name
-  ].filter(Boolean).join(" ");
-
-  document.getElementById("profile-name").textContent =
-    fullName || "Пользователь";
-
-  document.getElementById("profile-username").textContent =
-    user.username ? "@" + user.username : "Telegram";
-
-  document.getElementById("profile-avatar").textContent =
-    (user.first_name || "ST").slice(0, 2).toUpperCase();
-}
-
-loadTelegramProfile();
-
-
 if (tg) {
   tg.ready();
   tg.expand();
@@ -42,9 +13,48 @@ if (tg) {
   } catch (_) {}
 }
 
-// -----------------------------
-// Подключение к серверу
-// -----------------------------
+// -------------------------------------
+// ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+// -------------------------------------
+
+function getElement(id) {
+  return document.getElementById(id);
+}
+
+function showMessage(id, text) {
+  const element = getElement(id);
+  if (element) element.textContent = text;
+}
+
+// -------------------------------------
+// TELEGRAM-ПРОФИЛЬ
+// -------------------------------------
+
+function loadTelegramProfile() {
+  const user = tg?.initDataUnsafe?.user;
+
+  if (!user) return;
+
+  const fullName = [
+    user.first_name,
+    user.last_name
+  ].filter(Boolean).join(" ");
+
+  getElement("profile-name").textContent =
+    fullName || "Пользователь";
+
+  getElement("profile-username").textContent =
+    user.username ? "@" + user.username : "Telegram";
+
+  getElement("profile-avatar").textContent =
+    (user.first_name || "ST").slice(0, 2).toUpperCase();
+}
+
+loadTelegramProfile();
+
+// -------------------------------------
+// ЗАПРОСЫ К СЕРВЕРУ
+// -------------------------------------
 
 async function apiRequest(path, options = {}) {
   if (!tg?.initData) {
@@ -60,7 +70,13 @@ async function apiRequest(path, options = {}) {
     }
   });
 
-  const data = await response.json();
+  let data;
+
+  try {
+    data = await response.json();
+  } catch (_) {
+    throw new Error("Сервер вернул некорректный ответ.");
+  }
 
   if (!response.ok) {
     throw new Error(data.error || "Ошибка сервера.");
@@ -69,18 +85,387 @@ async function apiRequest(path, options = {}) {
   return data;
 }
 
-// -----------------------------
-// Планы тренировок
-// -----------------------------
+// -------------------------------------
+// ПРОФИЛЬ: ЗАГРУЗКА
+// -------------------------------------
+
+async function loadProfile() {
+  try {
+    const data = await apiRequest("/api/profile");
+
+    if (!data.profile) return;
+
+    getElement("profile-age").value =
+      data.profile.age ?? "";
+
+    getElement("profile-gender").value =
+      data.profile.gender ?? "";
+
+  } catch (error) {
+    console.error("Ошибка загрузки профиля:", error);
+  }
+}
+
+// -------------------------------------
+// ПРОФИЛЬ: СОХРАНЕНИЕ
+// -------------------------------------
+
+getElement("save-profile").addEventListener("click", async () => {
+  const age = Number(getElement("profile-age").value);
+  const gender = getElement("profile-gender").value;
+
+  const button = getElement("save-profile");
+
+  if (!Number.isInteger(age) || age < 13 || age > 100) {
+    showMessage("profile-message", "Укажи корректный возраст.");
+    return;
+  }
+
+  if (!["male", "female"].includes(gender)) {
+    showMessage("profile-message", "Выбери пол.");
+    return;
+  }
+
+  button.disabled = true;
+  showMessage("profile-message", "Сохраняем профиль...");
+
+  try {
+    await apiRequest("/api/profile", {
+      method: "POST",
+      body: JSON.stringify({
+        age,
+        gender
+      })
+    });
+
+    showMessage("profile-message", "Профиль успешно сохранён! ✓");
+
+  } catch (error) {
+    showMessage(
+      "profile-message",
+      "Ошибка сохранения: " + error.message
+    );
+  } finally {
+    button.disabled = false;
+  }
+});
+
+// -------------------------------------
+// ПРОГРАММА НА 8 НЕДЕЛЬ
+// -------------------------------------
+
+const program = {
+  1: {
+    title: "Знакомство с нагрузкой",
+    description: "Начинаем спокойно и оцениваем привычный уровень.",
+    workouts: [
+      {
+        day: "Понедельник — лёгкий бег",
+        items: [
+          "Разминка: 5–10 минут ходьбы.",
+          "Чередуй спокойный бег и ходьбу 15–20 минут.",
+          "Заверши занятие спокойной ходьбой."
+        ]
+      },
+      {
+        day: "Среда — подтягивания",
+        items: [
+          "Разминка плеч и рук.",
+          "Выполни 2–3 лёгких подхода подтягиваний или облегчённого варианта.",
+          "Добавь лёгкие упражнения на корпус.",
+          "Не работай до отказа."
+        ]
+      },
+      {
+        day: "Суббота — выносливость",
+        items: [
+          "Разминка ходьбой.",
+          "Спокойная ходьба или бег по самочувствию 20 минут.",
+          "Заминка."
+        ]
+      }
+    ]
+  },
+
+  2: {
+    title: "Формирование привычки",
+    description: "Закрепляем регулярность занятий.",
+    workouts: [
+      {
+        day: "Понедельник — бег",
+        items: [
+          "Разминка 5–10 минут.",
+          "Чередуй бег и ходьбу 20 минут.",
+          "Сохраняй комфортный темп."
+        ]
+      },
+      {
+        day: "Среда — силовая подготовка",
+        items: [
+          "Разминка плеч и спины.",
+          "2–3 подхода подтягиваний с запасом сил.",
+          "Лёгкие упражнения на корпус.",
+          "Заминка."
+        ]
+      },
+      {
+        day: "Суббота — выносливость",
+        items: [
+          "20–25 минут спокойной активности.",
+          "При хорошем самочувствии увеличь время лёгкого бега.",
+          "Заминка и отдых."
+        ]
+      }
+    ]
+  },
+
+  3: {
+    title: "Развитие выносливости",
+    description: "Постепенно увеличиваем продолжительность комфортной работы.",
+    workouts: [
+      {
+        day: "Понедельник — бег",
+        items: [
+          "Разминка.",
+          "20–25 минут лёгкого бега или чередования бега и ходьбы.",
+          "Не ускоряйся через усталость."
+        ]
+      },
+      {
+        day: "Среда — подтягивания",
+        items: [
+          "Разминка.",
+          "3 подхода подтягиваний с запасом сил.",
+          "Облегчённые варианты, если обычные пока сложны.",
+          "Упражнения на корпус."
+        ]
+      },
+      {
+        day: "Суббота — спокойный бег",
+        items: [
+          "Разминка.",
+          "25 минут спокойного бега или ходьбы с бегом.",
+          "Заминка."
+        ]
+      }
+    ]
+  },
+
+  4: {
+    title: "Закрепление результата",
+    description: "Поддерживаем нагрузку и следим за восстановлением.",
+    workouts: [
+      {
+        day: "Понедельник — бег",
+        items: [
+          "Разминка.",
+          "20–25 минут комфортного бега.",
+          "Несколько расслабленных ускорений только при хорошем самочувствии."
+        ]
+      },
+      {
+        day: "Среда — силовая подготовка",
+        items: [
+          "Разминка.",
+          "2–3 подхода подтягиваний с запасом сил.",
+          "Лёгкая работа на спину и корпус."
+        ]
+      },
+      {
+        day: "Суббота — выносливость",
+        items: [
+          "25–30 минут спокойной активности.",
+          "Не стремись к максимальной скорости.",
+          "Заминка."
+        ]
+      }
+    ]
+  },
+
+  5: {
+    title: "Развитие специальной подготовки",
+    description: "Продолжаем развивать беговую и силовую выносливость.",
+    workouts: [
+      {
+        day: "Понедельник — бег",
+        items: [
+          "Разминка.",
+          "20–25 минут лёгкого бега.",
+          "При хорошем самочувствии добавь несколько коротких ускорений в расслабленном темпе."
+        ]
+      },
+      {
+        day: "Среда — подтягивания",
+        items: [
+          "Разминка плеч и рук.",
+          "3 подхода подтягиваний с комфортным количеством повторений.",
+          "Лёгкие упражнения на корпус."
+        ]
+      },
+      {
+        day: "Суббота — длительная активность",
+        items: [
+          "25–30 минут спокойного бега или чередования бега и ходьбы.",
+          "Следи за дыханием и самочувствием.",
+          "Заминка."
+        ]
+      }
+    ]
+  },
+
+  6: {
+    title: "Закрепление техники",
+    description: "Сохраняем качество движений и не увеличиваем нагрузку резко.",
+    workouts: [
+      {
+        day: "Понедельник — бег",
+        items: [
+          "Разминка.",
+          "25 минут спокойного бега.",
+          "Сохраняй ровное дыхание."
+        ]
+      },
+      {
+        day: "Среда — силовая подготовка",
+        items: [
+          "Разминка.",
+          "2–3 подхода подтягиваний с запасом сил.",
+          "Упражнения на корпус и спину."
+        ]
+      },
+      {
+        day: "Суббота — выносливость",
+        items: [
+          "25–30 минут комфортной активности.",
+          "Не пытайся установить рекорд.",
+          "Заминка."
+        ]
+      }
+    ]
+  },
+
+  7: {
+    title: "Снижение нагрузки",
+    description: "Даём организму восстановиться перед контрольной неделей.",
+    workouts: [
+      {
+        day: "Понедельник — лёгкий бег",
+        items: [
+          "Разминка.",
+          "15–20 минут спокойного бега.",
+          "Заминка."
+        ]
+      },
+      {
+        day: "Среда — лёгкая силовая",
+        items: [
+          "Разминка.",
+          "1–2 лёгких подхода подтягиваний.",
+          "Лёгкие упражнения на корпус."
+        ]
+      },
+      {
+        day: "Суббота — восстановление",
+        items: [
+          "20 минут ходьбы или очень лёгкого бега.",
+          "Лёгкая подвижность.",
+          "Отдых."
+        ]
+      }
+    ]
+  },
+
+  8: {
+    title: "Контрольная неделя",
+    description: "Оцениваем прогресс без попыток тренироваться через усталость.",
+    workouts: [
+      {
+        day: "Понедельник — лёгкий бег",
+        items: [
+          "15–20 минут спокойного бега.",
+          "Разминка и заминка.",
+          "Не перегружайся."
+        ]
+      },
+      {
+        day: "Среда — лёгкая силовая",
+        items: [
+          "Разминка.",
+          "Лёгкие подтягивания с запасом сил.",
+          "Отдых и восстановление."
+        ]
+      },
+      {
+        day: "Суббота — оценка прогресса",
+        items: [
+          "Если чувствуешь себя хорошо, оцени комфортный бег на привычной дистанции.",
+          "Запиши результат в разделе статистики.",
+          "Подтягивания оценивай только при хорошем самочувствии и с правильной техникой.",
+          "Не выполняй максимальные попытки без необходимости."
+        ]
+      }
+    ]
+  }
+};
+
+// -------------------------------------
+// ОТОБРАЖЕНИЕ ПРОГРАММЫ
+// -------------------------------------
+
+function renderProgram(weekNumber) {
+  const week = program[weekNumber];
+  const container = getElement("program-content");
+
+  if (!week || !container) return;
+
+  const heading = document.createElement("h3");
+  heading.textContent = week.title;
+
+  const description = document.createElement("p");
+  description.className = "muted";
+  description.textContent = week.description;
+
+  container.replaceChildren(heading, description);
+
+  week.workouts.forEach(workout => {
+    const card = document.createElement("div");
+    card.className = "profile-info";
+
+    const title = document.createElement("h3");
+    title.textContent = workout.day;
+    card.appendChild(title);
+
+    const list = document.createElement("ul");
+
+    workout.items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+
+    card.appendChild(list);
+    container.appendChild(card);
+  });
+}
+
+getElement("program-week").addEventListener("change", event => {
+  renderProgram(Number(event.target.value));
+});
+
+renderProgram(1);
+
+// -------------------------------------
+// ПЛАНЫ ТРЕНИРОВОК
+// -------------------------------------
 
 const plans = {
   monday: {
     title: "Понедельник — бег и техника",
     items: [
       "Разминка: 5–10 минут ходьбы и лёгких движений.",
-      "Основная часть: спокойный бег или чередование ходьбы и бега по самочувствию.",
-      "Техника: несколько коротких расслабленных ускорений только при хорошем самочувствии.",
-      "Заминка: спокойная ходьба и лёгкая подвижность."
+      "Спокойный бег или чередование ходьбы и бега.",
+      "Не ускоряйся через усталость.",
+      "Заминка: спокойная ходьба."
     ]
   },
 
@@ -88,9 +473,10 @@ const plans = {
     title: "Среда — силовая подготовка",
     items: [
       "Разминка плеч, рук и корпуса.",
-      "Подтягивания с подходящим уровнем помощи или облегчённым вариантом; не работай до отказа.",
-      "Лёгкие упражнения на корпус и мышцы спины.",
-      "Заминка и восстановление."
+      "Подтягивания с подходящим уровнем помощи.",
+      "Оставляй запас сил в каждом подходе.",
+      "Лёгкие упражнения на корпус и спину.",
+      "Заминка."
     ]
   },
 
@@ -98,20 +484,20 @@ const plans = {
     title: "Суббота — выносливость",
     items: [
       "Разминка: ходьба и лёгкая суставная гимнастика.",
-      "Спокойная непрерывная активность или интервалы ходьбы и бега.",
+      "Спокойный бег или интервалы ходьбы и бега.",
       "Сохраняй темп, при котором можешь говорить короткими фразами.",
-      "Заминка: ходьба и отдых."
+      "Заминка и отдых."
     ]
   }
 };
 
-// -----------------------------
-// Окно тренировок
-// -----------------------------
+// -------------------------------------
+// ОКНО ТРЕНИРОВКИ
+// -------------------------------------
 
-const modal = document.getElementById("workout-modal");
-const modalTitle = document.getElementById("modal-title");
-const modalContent = document.getElementById("modal-content");
+const modal = getElement("workout-modal");
+const modalTitle = getElement("modal-title");
+const modalContent = getElement("modal-content");
 
 let selectedWorkout = null;
 
@@ -120,21 +506,25 @@ document.querySelectorAll("[data-workout]").forEach(button => {
     selectedWorkout = button.dataset.workout;
 
     const plan = plans[selectedWorkout];
-
     if (!plan) return;
 
     modalTitle.textContent = plan.title;
+    modalContent.replaceChildren();
 
-    modalContent.innerHTML =
-      "<ul>" +
-      plan.items.map(item => `<li>${item}</li>`).join("") +
-      "</ul>";
+    const list = document.createElement("ul");
 
+    plan.items.forEach(item => {
+      const li = document.createElement("li");
+      li.textContent = item;
+      list.appendChild(li);
+    });
+
+    modalContent.appendChild(list);
     modal.hidden = false;
   });
 });
 
-document.getElementById("modal-close").addEventListener("click", () => {
+getElement("modal-close").addEventListener("click", () => {
   modal.hidden = true;
 });
 
@@ -144,11 +534,11 @@ modal.addEventListener("click", event => {
   }
 });
 
-// -----------------------------
-// Отметка выполненной тренировки
-// -----------------------------
+// -------------------------------------
+// ОТМЕТКА ВЫПОЛНЕННОЙ ТРЕНИРОВКИ
+// -------------------------------------
 
-document.getElementById("complete-workout").addEventListener("click", () => {
+getElement("complete-workout").addEventListener("click", () => {
   if (!selectedWorkout) return;
 
   const key = "sport-training-completed";
@@ -164,7 +554,7 @@ document.getElementById("complete-workout").addEventListener("click", () => {
 
   localStorage.setItem(key, JSON.stringify(completed));
 
-  const button = document.getElementById("complete-workout");
+  const button = getElement("complete-workout");
 
   button.textContent = "Выполнение отмечено ✓";
 
@@ -174,9 +564,9 @@ document.getElementById("complete-workout").addEventListener("click", () => {
   }, 700);
 });
 
-// -----------------------------
-// Проверка времени
-// -----------------------------
+// -------------------------------------
+// ПРОВЕРКА ВРЕМЕНИ
+// -------------------------------------
 
 function validTime(value) {
   if (!/^\d{1,2}:\d{2}$/.test(value)) {
@@ -188,16 +578,16 @@ function validTime(value) {
   return minutes >= 0 && seconds >= 0 && seconds < 60;
 }
 
-// -----------------------------
-// Сохранение результатов
-// -----------------------------
+// -------------------------------------
+// СОХРАНЕНИЕ РЕЗУЛЬТАТОВ
+// -------------------------------------
 
-document.getElementById("save-result").addEventListener("click", async () => {
-  const run = document.getElementById("run-time").value.trim();
-  const pull = document.getElementById("pull-count").value.trim();
+getElement("save-result").addEventListener("click", async () => {
+  const run = getElement("run-time").value.trim();
+  const pull = getElement("pull-count").value.trim();
 
-  const message = document.getElementById("save-message");
-  const button = document.getElementById("save-result");
+  const message = getElement("save-message");
+  const button = getElement("save-result");
 
   if (run && !validTime(run)) {
     message.textContent =
@@ -246,70 +636,82 @@ document.getElementById("save-result").addEventListener("click", async () => {
 
     await loadResults();
 
-    message.textContent = "Результат успешно сохранён на сервере! ✓";
+    message.textContent = "Результат успешно сохранён! ✓";
 
-    document.getElementById("run-time").value = "";
-    document.getElementById("pull-count").value = "";
+    getElement("run-time").value = "";
+    getElement("pull-count").value = "";
 
   } catch (error) {
-    message.textContent = "Не удалось сохранить: " + error.message;
+    message.textContent =
+      "Не удалось сохранить: " + error.message;
   } finally {
     button.disabled = false;
   }
 });
 
-// -----------------------------
-// Загрузка истории результатов
-// -----------------------------
+// -------------------------------------
+// ЗАГРУЗКА РЕЗУЛЬТАТОВ
+// -------------------------------------
 
 async function loadResults() {
   try {
     const data = await apiRequest("/api/results");
-
     const results = data.results || [];
 
-    const latestRun = results.find(item => item.exercise === "run");
-    const latestPull = results.find(item => item.exercise === "pullups");
+    const latestRun = results.find(
+      item => item.exercise === "run"
+    );
 
-    if (latestRun) {
-      document.getElementById("run-result").textContent =
-        latestRun.result;
-    }
+    const latestPull = results.find(
+      item => item.exercise === "pullups"
+    );
 
-    if (latestPull) {
-      document.getElementById("pull-result").textContent =
-        latestPull.result + " раз";
-    }
+    getElement("run-result").textContent =
+      latestRun ? latestRun.result : "—";
+
+    getElement("pull-result").textContent =
+      latestPull ? latestPull.result + " раз" : "—";
 
   } catch (error) {
     console.error("Ошибка загрузки результатов:", error);
   }
 }
 
-// Загружаем результаты при запуске приложения
-loadResults();
+// -------------------------------------
+// НАВИГАЦИЯ
+// -------------------------------------
 
-// -----------------------------
-// Навигация по разделам
-// -----------------------------
+document.querySelectorAll(".nav-item").forEach(item => {
+  item.addEventListener("click", event => {
+    event.preventDefault();
 
-document.querySelectorAll(".nav-item").forEach((item, index) => {
-  item.addEventListener("click", () => {
+    const targetId = item.getAttribute("href");
+    const target = document.querySelector(targetId);
+
+    if (!target) return;
+
     document.querySelectorAll(".nav-item").forEach(nav => {
       nav.classList.remove("active");
     });
 
     item.classList.add("active");
 
-    const target = [
-      ".welcome",
-      ".section:nth-of-type(2)",
-      ".record-card"
-    ][index];
-
-    document.querySelector(target)?.scrollIntoView({
+    target.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
   });
 });
+
+// -------------------------------------
+// ЗАПУСК ПРИЛОЖЕНИЯ
+// -------------------------------------
+
+async function startApp() {
+  await Promise.all([
+    loadProfile(),
+    loadResults()
+  ]);
+}
+
+startApp();
