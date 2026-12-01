@@ -57,3 +57,61 @@ input:focus { border-color:var(--accent); }
 .modal li { color:#c5d2d7; font-size:13px; line-height:1.6; margin:8px 0; }
 .modal-close { position:absolute; top:14px; right:17px; background:transparent; color:var(--muted); border:0; font-size:28px; cursor:pointer; }
 @media (min-width:600px) { body { padding:18px 0; } .app-shell { border:1px solid var(--line); border-radius:26px; } .bottom-nav { bottom:18px; border-radius:0 0 22px 22px; } }
+
+/* -----------------------------
+   Профиль пользователя
+----------------------------- */
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.profile-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #27c99a, #168b79);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.profile-header h3 {
+  margin: 0 0 5px;
+}
+
+.profile-header p {
+  margin: 0;
+}
+
+.profile-info {
+  background: #182833;
+  border: 1px solid #293d49;
+  border-radius: 12px;
+  padding: 13px;
+  margin: 8px 0 16px;
+  color: #ffffff;
+}
+
+#profile select {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0 16px;
+  border: 1px solid #293d49;
+  border-radius: 12px;
+  background: #182833;
+  color: #ffffff;
+  font-size: 15px;
+}
+
+#profile input {
+  width: 100%;
+  box-sizing: border-box;
+}
